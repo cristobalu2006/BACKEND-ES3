@@ -1,7 +1,7 @@
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-
+from rest_framework.permissions import IsAuthenticated
 
 from biblioteca.models import Libro
 from biblioteca.serializers import LibroSerializer
@@ -9,6 +9,7 @@ from biblioteca.serializers import LibroSerializer
 
 
 @api_view(['POST', 'PUT'])
+@permission_classes([IsAuthenticated])
 def crear_libro(request):
     libro_deserializado = LibroSerializer(data=request.data)
 
@@ -22,6 +23,7 @@ def crear_libro(request):
 
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
 def listar_libros(request):
     try:
         listado_libros = Libro.objects.all()
@@ -36,6 +38,7 @@ def listar_libros(request):
 
 
 @api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
 def modificar_libro(request, id):
     try:
         libro_obtenido = Libro.objects.get(id=id)
@@ -54,6 +57,7 @@ def modificar_libro(request, id):
 
 
 @api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
 def eliminar_libro(request, id):
     try:
         libro_obtenido = Libro.objects.get(id=id)

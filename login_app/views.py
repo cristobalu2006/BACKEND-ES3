@@ -1,9 +1,11 @@
-from django.shortcuts import render
-from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.authtoken.models import Token
+
 from django.contrib.auth import authenticate
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+
 
 # Create your views here.
 
@@ -28,12 +30,20 @@ def login(request):
     if user is not None:
         token, created = Token.objects.get_or_create(user=user)
 
-        return {
+        return Response ({
                 'token':token.key,
                 'usuario': user.username,
-                'user_id': user.id}
+                'user_id': user.id}, status=status.HTTP_400_BAD_REQUEST)
+    else:
+        return Response(
+            {'error': 'Credenciales no válidas'},
+            status=status.HTTP_401_UNAUTHORIZED
+        )
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout(request):
-    pass
+    request.user.auth_token.delete()
+    return Response({
+        "message": "Usuario ha cerrado la sesión correctamente"
+    }, status=status.HTTP_202_ACCEPTED)
